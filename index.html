@@ -1,0 +1,734 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Income Path Finder — Turn Time Into Money</title>
+<meta name="description" content="Find a realistic income path based on your hours, budget and skills. Ranked options, honest earnings ranges, and a 90-day action plan.">
+<meta property="og:title" content="Income Path Finder — Turn Time Into Money">
+<meta property="og:description" content="Tell it your hours, capital and skills. It ranks realistic ways to earn and builds your 90-day plan.">
+<meta property="og:type" content="website">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="Income Path Finder — Turn Time Into Money">
+<meta name="twitter:description" content="Ranked, realistic ways to earn based on your actual constraints.">
+<meta name="theme-color" content="#080c18">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>💸</text></svg>">
+<style>
+  *{margin:0;padding:0;box-sizing:border-box}
+  :root{
+    --bg:#080c18; --panel:rgba(255,255,255,.045); --line:rgba(255,255,255,.09);
+    --txt:#e8ecf6; --dim:#93a0bd; --acc:#3ddc97; --acc2:#7c5cff; --warn:#ffb454; --bad:#ff6b6b;
+  }
+  body{
+    background:var(--bg); color:var(--txt); font-family:'Segoe UI',system-ui,-apple-system,sans-serif;
+    line-height:1.6; min-height:100vh;
+    background-image:radial-gradient(900px 500px at 12% -8%,rgba(124,92,255,.20),transparent 60%),
+                     radial-gradient(800px 450px at 92% 4%,rgba(61,220,151,.14),transparent 60%);
+    background-attachment:fixed;
+  }
+  .wrap{max-width:1180px;margin:0 auto;padding:28px 20px 80px}
+  header{display:flex;flex-wrap:wrap;gap:18px;align-items:flex-end;justify-content:space-between;margin-bottom:26px}
+  h1{font-size:clamp(26px,4vw,40px);line-height:1.15;letter-spacing:-.5px}
+  h1 span{background:linear-gradient(90deg,var(--acc),var(--acc2));-webkit-background-clip:text;background-clip:text;color:transparent}
+  .sub{color:var(--dim);max-width:560px;font-size:15px;margin-top:8px}
+  .badge{font-size:11px;letter-spacing:1.6px;text-transform:uppercase;color:var(--acc);border:1px solid rgba(61,220,151,.35);
+    padding:5px 11px;border-radius:99px;background:rgba(61,220,151,.07);display:inline-block}
+  .grid{display:grid;grid-template-columns:340px 1fr;gap:20px;align-items:start}
+  @media(max-width:940px){.grid{grid-template-columns:1fr}.sticky{position:static!important}}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:20px;backdrop-filter:blur(8px)}
+  .card h2{font-size:15px;letter-spacing:.4px;margin-bottom:4px;display:flex;align-items:center;gap:8px}
+  .card h2 .dot{width:7px;height:7px;border-radius:50%;background:var(--acc)}
+  .hint{font-size:12.5px;color:var(--dim);margin-bottom:16px}
+  .sticky{position:sticky;top:20px}
+  label.fld{display:block;font-size:12px;text-transform:uppercase;letter-spacing:1px;color:var(--dim);margin:18px 0 8px}
+  .val{float:right;color:var(--acc);font-weight:700;text-transform:none;letter-spacing:0;font-size:13px}
+  input[type=range]{width:100%;-webkit-appearance:none;appearance:none;height:5px;border-radius:9px;background:rgba(255,255,255,.13);outline:none}
+  input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:19px;height:19px;border-radius:50%;
+    background:linear-gradient(135deg,var(--acc),var(--acc2));cursor:pointer;border:3px solid #0b1020;box-shadow:0 0 0 1px rgba(255,255,255,.15)}
+  input[type=range]::-moz-range-thumb{width:15px;height:15px;border-radius:50%;background:var(--acc);cursor:pointer;border:3px solid #0b1020}
+  input[type=range]:focus-visible{outline:2px solid var(--acc);outline-offset:6px}
+  .chips{display:flex;flex-wrap:wrap;gap:7px}
+  .chip{font-size:12.5px;padding:6px 11px;border-radius:99px;border:1px solid var(--line);background:rgba(255,255,255,.03);
+    color:var(--dim);cursor:pointer;transition:.16s;user-select:none}
+  .chip:hover{border-color:rgba(61,220,151,.5);color:var(--txt)}
+  .chip:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+  .chip.on{background:linear-gradient(135deg,rgba(61,220,151,.22),rgba(124,92,255,.22));border-color:var(--acc);color:#fff;font-weight:600}
+  select{width:100%;background:#0d1424;color:var(--txt);border:1px solid var(--line);
+    border-radius:11px;padding:10px 12px;font-size:14px;font-family:inherit;outline:none}
+  select:focus{border-color:var(--acc)}
+  .btn{border:none;border-radius:11px;padding:11px 16px;font-size:14px;font-weight:600;cursor:pointer;font-family:inherit;transition:.16s}
+  .btn:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+  .btn.primary{background:linear-gradient(135deg,var(--acc),#2bb37a);color:#04150d;width:100%;margin-top:20px}
+  .btn.primary:hover{filter:brightness(1.1);transform:translateY(-1px)}
+  .btn.ghost{background:rgba(255,255,255,.06);color:var(--txt);border:1px solid var(--line)}
+  .btn.ghost:hover{border-color:var(--acc);color:var(--acc)}
+  .toolbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-bottom:14px}
+  .toolbar .count{font-size:13px;color:var(--dim)}
+  .paths{display:flex;flex-direction:column;gap:12px}
+  .path{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:17px 18px;transition:.18s}
+  .path:hover{border-color:rgba(124,92,255,.45)}
+  .path.picked{border-color:var(--acc);background:rgba(61,220,151,.07)}
+  .prow{display:flex;gap:14px;align-items:flex-start;justify-content:space-between;flex-wrap:wrap}
+  .pname{font-size:16.5px;font-weight:700;display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+  .tag{font-size:10.5px;letter-spacing:.8px;text-transform:uppercase;padding:3px 8px;border-radius:6px;font-weight:700}
+  .tag.cash{background:rgba(61,220,151,.16);color:var(--acc)}
+  .tag.build{background:rgba(124,92,255,.18);color:#b3a1ff}
+  .tag.hybrid{background:rgba(255,180,84,.16);color:var(--warn)}
+  .fit{text-align:right;min-width:96px}
+  .fit b{font-size:21px;background:linear-gradient(90deg,var(--acc),var(--acc2));-webkit-background-clip:text;background-clip:text;color:transparent}
+  .fit small{display:block;font-size:10px;letter-spacing:1px;color:var(--dim);text-transform:uppercase}
+  .metrics{display:grid;grid-template-columns:repeat(auto-fit,minmax(112px,1fr));gap:10px;margin:14px 0 12px}
+  .m{background:rgba(0,0,0,.24);border:1px solid var(--line);border-radius:11px;padding:9px 11px}
+  .m span{display:block;font-size:10px;letter-spacing:.9px;text-transform:uppercase;color:var(--dim)}
+  .m b{font-size:14.5px;font-weight:700}
+  .why{font-size:13px;color:var(--dim);border-left:2px solid var(--acc2);padding-left:11px;margin-bottom:12px}
+  .acts{display:flex;gap:9px;flex-wrap:wrap}
+  .acts .btn{padding:8px 14px;font-size:13px}
+  .detail{display:none;margin-top:14px;padding-top:14px;border-top:1px dashed var(--line)}
+  .detail.open{display:block}
+  .step{display:flex;gap:11px;font-size:13.5px;margin-bottom:9px;align-items:flex-start}
+  .step i{font-style:normal;font-size:10px;letter-spacing:.6px;color:var(--acc);background:rgba(61,220,151,.12);
+    padding:3px 7px;border-radius:6px;white-space:nowrap;min-width:78px;text-align:center;font-weight:700}
+  .first{background:rgba(124,92,255,.12);border:1px solid rgba(124,92,255,.3);border-radius:11px;padding:11px 13px;font-size:13.5px;margin-top:6px}
+  .first b{color:#b3a1ff}
+  .summary{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:16px}
+  .stat{background:linear-gradient(160deg,rgba(255,255,255,.06),rgba(255,255,255,.02));border:1px solid var(--line);border-radius:14px;padding:14px}
+  .stat span{font-size:10.5px;letter-spacing:1px;text-transform:uppercase;color:var(--dim)}
+  .stat b{display:block;font-size:24px;margin-top:3px;letter-spacing:-.5px}
+  .bar{height:9px;border-radius:9px;background:rgba(255,255,255,.09);overflow:hidden;margin-top:10px}
+  .bar i{display:block;height:100%;background:linear-gradient(90deg,var(--acc),var(--acc2));width:0;transition:width .5s}
+  canvas{width:100%;height:230px;display:block}
+  .legend{display:flex;flex-wrap:wrap;gap:12px;font-size:12px;color:var(--dim);margin-top:10px}
+  .legend i{width:10px;height:10px;border-radius:3px;display:inline-block;margin-right:5px}
+  .task{display:flex;gap:11px;align-items:flex-start;padding:10px 12px;border-radius:11px;background:rgba(0,0,0,.2);
+    border:1px solid var(--line);margin-bottom:8px;cursor:pointer;font-size:13.5px;transition:.15s}
+  .task:hover{border-color:rgba(61,220,151,.4)}
+  .task:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+  .task.done{opacity:.5}
+  .task.done .tx{text-decoration:line-through}
+  .box{width:19px;height:19px;border-radius:6px;border:2px solid var(--dim);flex-shrink:0;margin-top:2px;
+    display:flex;align-items:center;justify-content:center;font-size:12px;color:#04150d}
+  .task.done .box{background:var(--acc);border-color:var(--acc)}
+  .phase{font-size:11px;letter-spacing:1.2px;text-transform:uppercase;color:var(--acc2);font-weight:700;margin:16px 0 9px}
+  .empty{text-align:center;padding:34px 18px;color:var(--dim);font-size:14px;border:1px dashed var(--line);border-radius:14px}
+  .ring{display:flex;align-items:center;gap:14px;margin-bottom:6px}
+  .ring svg{flex-shrink:0}
+  #ringArc{transition:stroke-dashoffset .4s}
+  .warnbox{background:rgba(255,107,107,.07);border:1px solid rgba(255,107,107,.25);border-radius:14px;padding:16px 18px}
+  .warnbox h3{font-size:14px;color:var(--bad);margin-bottom:9px}
+  .warnbox li{font-size:13.5px;color:var(--dim);margin:0 0 7px 18px}
+  .warnbox li b{color:var(--txt)}
+  .note{display:flex;gap:14px;align-items:center;background:rgba(124,92,255,.08);border:1px solid rgba(124,92,255,.25);
+    border-radius:14px;padding:14px;margin-top:16px}
+  .note img{width:52px;height:52px;border-radius:12px;object-fit:cover;flex-shrink:0;background:rgba(255,255,255,.06)}
+  .note p{font-size:13px;color:var(--dim)}
+  .sect{margin-top:22px}
+  .disclaimer{font-size:12.5px;color:var(--dim);line-height:1.7}
+  .disclaimer b{color:var(--txt)}
+  .toast{position:fixed;left:50%;bottom:26px;transform:translate(-50%,80px);background:#101a2e;border:1px solid var(--acc);
+    color:var(--txt);padding:12px 20px;border-radius:12px;font-size:14px;opacity:0;transition:.3s;z-index:99;pointer-events:none;max-width:90vw;text-align:center}
+  .toast.show{opacity:1;transform:translate(-50%,0)}
+  footer{margin-top:34px;text-align:center;font-size:12px;color:var(--dim);line-height:1.8}
+  footer a{color:var(--acc);text-decoration:none}
+  footer a:hover{text-decoration:underline}
+  .noscript{background:rgba(255,180,84,.12);border:1px solid var(--warn);color:var(--txt);
+    padding:16px;border-radius:14px;margin-bottom:20px;font-size:14px}
+  @media print{
+    body{background:#fff;color:#000}
+    .sticky,.toolbar,.acts,.btn,.toast{display:none!important}
+    .card,.path{border-color:#ccc;background:#fff}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <noscript>
+    <div class="noscript"><b>JavaScript is disabled.</b> This tool needs JavaScript to rank paths and build your plan. Enable it and reload — nothing is tracked or sent anywhere.</div>
+  </noscript>
+
+  <header>
+    <div>
+      <div class="badge">Reality-based · no get-rich-quick</div>
+      <h1 style="margin-top:12px">Find your <span>income path</span><br>and start this week.</h1>
+      <p class="sub">Every option below is something real people get paid for. Set your constraints, pick 1–3 paths, and follow the 90-day plan. Earnings are honest ranges, not promises.</p>
+    </div>
+  </header>
+
+  <div class="grid">
+    <!-- ============ CONTROLS ============ -->
+    <div class="card sticky">
+      <h2><span class="dot"></span>Your situation</h2>
+      <p class="hint">Be honest here. Overestimating hours is the #1 reason plans die.</p>
+
+      <label class="fld" for="hours">Hours per week <span class="val" id="hOut">10 h</span></label>
+      <input type="range" id="hours" min="2" max="45" step="1" value="10">
+
+      <label class="fld" for="capital">Cash you can risk <span class="val" id="cOut">$0</span></label>
+      <input type="range" id="capital" min="0" max="2000" step="50" value="0">
+
+      <label class="fld" for="goal">Monthly goal <span class="val" id="gOut">$1,000</span></label>
+      <input type="range" id="goal" min="100" max="10000" step="100" value="1000">
+
+      <label class="fld">What you can already do</label>
+      <div class="chips" id="skills"></div>
+
+      <label class="fld" for="timeline">How fast do you need money?</label>
+      <select id="timeline">
+        <option value="7">This week — rent is due</option>
+        <option value="30" selected>Within a month</option>
+        <option value="90">1–3 months is fine</option>
+        <option value="999">Building for 6+ months</option>
+      </select>
+
+      <label class="fld" for="risk">Risk appetite</label>
+      <select id="risk">
+        <option value="1">Steady — pay for hours worked</option>
+        <option value="2" selected>Balanced — some upside</option>
+        <option value="3">High upside, may earn $0 at first</option>
+      </select>
+
+      <button class="btn primary" id="recalc">Rank my paths →</button>
+      <button class="btn ghost" id="reset" style="width:100%;margin-top:9px">Reset everything</button>
+    </div>
+
+    <!-- ============ RESULTS ============ -->
+    <div>
+      <div class="card">
+        <div class="summary">
+          <div class="stat"><span>Selected paths</span><b id="sCount">0</b></div>
+          <div class="stat"><span>Est. month 3</span><b id="sIncome">$0</b></div>
+          <div class="stat"><span>Goal</span><b id="sGoal">$1,000</b></div>
+          <div class="stat"><span>Gap</span><b id="sGap">$1,000</b></div>
+        </div>
+        <div class="bar"><i id="goalBar"></i></div>
+        <p class="hint" id="goalMsg" style="margin:10px 0 0">Pick paths below to build your projection.</p>
+      </div>
+
+      <div class="sect">
+        <div class="toolbar">
+          <div class="count" id="matchCount">—</div>
+          <button class="btn ghost" id="toggleAll">Show all paths</button>
+        </div>
+        <div class="paths" id="paths"></div>
+      </div>
+
+      <div class="card sect">
+        <h2><span class="dot"></span>6-month income ramp</h2>
+        <p class="hint">Nobody earns the full amount in week one. This is what a realistic curve looks like.</p>
+        <canvas id="chart" role="img" aria-label="Projected monthly income over six months"></canvas>
+        <div class="legend" id="legend"></div>
+      </div>
+
+      <div class="card sect">
+        <h2><span class="dot"></span>Your 90-day plan</h2>
+        <div class="ring">
+          <svg width="58" height="58" viewBox="0 0 58 58" aria-hidden="true">
+            <circle cx="29" cy="29" r="24" fill="none" stroke="rgba(255,255,255,.1)" stroke-width="6"/>
+            <circle id="ringArc" cx="29" cy="29" r="24" fill="none" stroke="#3ddc97" stroke-width="6"
+              stroke-linecap="round" stroke-dasharray="150.8" stroke-dashoffset="150.8" transform="rotate(-90 29 29)"/>
+          </svg>
+          <div>
+            <b id="ringPct" style="font-size:19px">0%</b>
+            <div class="hint" style="margin:0" id="ringTxt">Add a path to generate tasks.</div>
+          </div>
+        </div>
+        <div id="plan"><div class="empty">No paths selected yet. Hit <b>+ Add to plan</b> on 1–3 options above.<br>Three is the maximum a human can actually execute.</div></div>
+        <div style="display:flex;gap:9px;flex-wrap:wrap;margin-top:14px">
+          <button class="btn ghost" id="sharePlan">🔗 Share my plan</button>
+          <button class="btn ghost" id="copyPlan">Copy plan as text</button>
+          <button class="btn ghost" id="printPlan">Print / PDF</button>
+          <button class="btn ghost" id="clearDone">Uncheck all</button>
+        </div>
+        <div class="note">
+          <p><b style="color:#b3a1ff">The only rule that matters:</b> one path, 90 days, no switching. People don't fail because they chose wrong — they fail because they restart every 3 weeks.</p>
+        </div>
+      </div>
+
+      <div class="warnbox sect">
+        <h3>⚠ Money traps — read before you spend anything</h3>
+        <ul>
+          <li><b>Anything that charges you to start earning</b> (courses promising "$10k/month", MLM, "done-for-you" stores) is selling to you, not employing you.</li>
+          <li><b>Trading, crypto, betting, and "signals" groups</b> are not income. They're variance with a fee attached.</li>
+          <li><b>Never pay for a job.</b> Real clients pay you. Requests for deposits, gift cards, or "equipment fees" are scams.</li>
+          <li><b>Set aside ~25–30%</b> of self-employment income for tax from day one, and track every expense.</li>
+          <li><b>Passive income is delayed active income.</b> Anything paying while you sleep took 6–24 unpaid months to build.</li>
+        </ul>
+      </div>
+
+      <div class="card sect disclaimer">
+        <b>Disclaimer.</b> This tool provides general educational information only. It is not financial,
+        legal, tax, or investment advice. Earnings figures are broad illustrative ranges, not projections
+        or guarantees — actual results depend on your market, effort, and circumstances. No income is
+        promised or implied. Consult a qualified professional before making financial decisions.
+        Use at your own risk.
+        <br><br>
+        <b>Privacy.</b> This page runs entirely in your browser. It sets no cookies, uses no analytics,
+        and sends no data to any server. Shared plan links encode your selections in the URL itself —
+        anyone with the link can see them, so don't include anything private.
+      </div>
+    </div>
+  </div>
+
+  <footer>
+    Estimates are broad market ranges for part-time effort, not guarantees.<br>
+    Your first dollar comes from asking someone to pay you — not from more research.
+    <!-- Optional: add your name / link below -->
+    <!-- <br>Built by <a href="https://example.com">Your Name</a> -->
+  </footer>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function(){
+  "use strict";
+
+  /* ---------------- DATA ---------------- */
+  const SKILLS = [
+    ["write","Writing"],["code","Coding"],["design","Design"],["video","Video/audio"],
+    ["teach","Teaching"],["sales","Sales / marketing"],["admin","Admin / ops"],
+    ["numbers","Numbers"],["hands","Hands-on"],["lang","Languages"],["local","Have car / local"],["none","None yet"]
+  ];
+
+  const PATHS = [
+    {id:"micro",name:"Micro-tasks & user testing",type:"cash",tags:["none","admin"],cap:0,minH:2,risk:1,first:3,ramp:1,low:60,high:280,scale:false,
+     why:"Lowest barrier on the list. Won't pay rent, but it proves you can earn online today.",
+     first:"Sign up for a user-testing site and complete one paid test tonight.",
+     steps:["Create accounts on 2 testing/microtask platforms and finish your profile.","Complete 5 tasks; note which pay best per minute.","Block 3 fixed slots per week; reject anything under your hourly floor.","Cash out, then decide if this is a floor or a trap."]},
+
+    {id:"gig",name:"Delivery / rideshare gigs",type:"cash",tags:["local","hands"],cap:0,minH:5,risk:1,first:3,ramp:1,low:350,high:1300,scale:false,
+     why:"Money within days if you have a vehicle. Predictable, but it never compounds — hours in, dollars out.",
+     first:"Apply to one delivery platform today; approval usually takes 2–5 days.",
+     steps:["Get approved on one platform; gather documents.","Work 3 peak blocks; log gross, fuel, and net per hour.","Keep only the zones/hours above your net hourly floor.","Use this as a cash bridge while you build a real path."]},
+
+    {id:"local",name:"Local services (clean, lawn, handyman)",type:"cash",tags:["hands","local"],cap:150,minH:6,risk:1,first:5,ramp:1,low:450,high:2200,scale:false,
+     why:"Fastest real cash for most people. Demand is local, competition is lazy, and referrals stack quickly.",
+     first:"Post one clear offer in a local group: service, price, availability, photo.",
+     steps:["Pick ONE service and a flat price for a standard job.","Buy only the minimum tools; post in 3 local groups + knock 5 doors.","Do 5 jobs, ask every customer for a review and a referral.","Raise price 20% for new clients; add a recurring weekly slot."]},
+
+    {id:"tutor",name:"Tutoring / language teaching",type:"cash",tags:["teach","lang","numbers"],cap:0,minH:4,risk:1,first:7,ramp:1,low:250,high:1400,scale:false,
+     why:"If you're two chapters ahead of someone, you can teach them. Highest $/hour of the beginner options.",
+     first:"Write a 3-line offer: subject, level, price per hour. Send it to 5 parents or students you know.",
+     steps:["Choose one subject + exam/level you know cold.","List on 2 tutoring platforms and message 10 people in your network.","Teach 5 free-then-paid sessions; collect 3 testimonials.","Raise rates and fill a fixed weekly schedule of repeat students."]},
+
+    {id:"write",name:"Freelance writing & editing",type:"hybrid",tags:["write","sales"],cap:0,minH:5,risk:1,first:14,ramp:2,low:300,high:1800,scale:false,
+     why:"Every business needs words. AI raised the bar — but humans who understand a niche still get paid well.",
+     first:"Write one 600-word sample in a niche you actually know, publish it publicly.",
+     steps:["Pick a niche (SaaS, health, finance, local trades) and write 2 samples.","Set up a one-page portfolio; define 3 fixed-price packages.","Send 10 personalised pitches per week to small businesses.","Convert one client to a monthly retainer; raise rates every 3 clients."]},
+
+    {id:"dev",name:"Web / software freelancing",type:"hybrid",tags:["code","design"],cap:0,minH:8,risk:1,first:21,ramp:2,low:600,high:3500,scale:false,
+     why:"Highest reliable ceiling for a solo beginner with technical skill. Small businesses pay for outcomes, not code.",
+     first:"Rebuild one ugly local business site as a free spec demo — then send it to them.",
+     steps:["Build 2 demo projects that solve a boring business problem.","Package offers: landing page, booking system, automation — fixed price.","Pitch 10 local/remote businesses weekly with the demo attached.","Deliver fast, ask for referrals, move clients onto maintenance retainers."]},
+
+    {id:"design",name:"Graphic & brand design",type:"hybrid",tags:["design","write"],cap:0,minH:5,risk:1,first:14,ramp:2,low:250,high:1600,scale:false,
+     why:"Visual work is easy to show and easy to buy. A tight portfolio beats a broad one every time.",
+     first:"Design 3 mock brand kits for imaginary businesses in one industry.",
+     steps:["Choose one deliverable: logos, social packs, or pitch decks.","Make 3 spec pieces in a single consistent style.","Post them where buyers hang out; DM 10 small brands.","Sell a monthly content pack instead of one-off files."]},
+
+    {id:"edit",name:"Short-form video editing",type:"hybrid",tags:["video","design"],cap:100,minH:6,risk:1,first:14,ramp:2,low:400,high:2400,scale:false,
+     why:"Creators are drowning in footage. Reliable editors who hit deadlines are absurdly hard to find.",
+     first:"Cut one 45-second clip from a public podcast and send it to that creator.",
+     steps:["Learn one editor properly; build 3 sample clips with captions/hooks.","Offer a free trial clip to 10 mid-size creators.","Convert 2 into a weekly package of 4–8 clips.","Systemise with templates; raise price or add a second client."]},
+
+    {id:"va",name:"Virtual assistant / ops support",type:"cash",tags:["admin","write","sales"],cap:0,minH:6,risk:1,first:10,ramp:1,low:350,high:1500,scale:false,
+     why:"Boring, dependable, and sticky. Once you own someone's inbox and calendar, they rarely let you go.",
+     first:"List the 5 tasks you can own end-to-end, then message 5 solo founders.",
+     steps:["Define a service menu: inbox, scheduling, data cleanup, CRM.","Build a simple process doc showing how you work.","Apply to 10 VA roles or DM 10 small business owners.","Land one retainer at fixed weekly hours; add a second client."]},
+
+    {id:"books",name:"Bookkeeping for small business",type:"hybrid",tags:["numbers","admin"],cap:100,minH:6,risk:1,first:30,ramp:2,low:450,high:2400,scale:false,
+     why:"Recurring by nature, recession-resistant, and most owners hate doing it. Certification is short.",
+     first:"Start a free bookkeeping software certification this evening.",
+     steps:["Get certified in one accounting platform (free, ~1 week).","Learn categorisation + monthly reconciliation on sample data.","Offer a discounted cleanup to 3 local businesses for testimonials.","Convert to monthly retainers at a flat per-client fee."]},
+
+    {id:"flip",name:"Reselling / flipping items",type:"hybrid",tags:["sales","local","hands"],cap:200,minH:5,risk:2,first:7,ramp:2,low:200,high:1600,scale:false,
+     why:"Real margin, immediate feedback. Teaches pricing and demand faster than any course.",
+     first:"Sell 3 things you already own — learn the listing/shipping flow with zero risk.",
+     steps:["Sell 3 unused items to learn photos, pricing, shipping.","Pick ONE category you understand; check sold prices, not asking prices.","Buy 5 underpriced items; only buy at 3x target margin.","Reinvest profit, track net after fees, specialise deeper."]},
+
+    {id:"digital",name:"Digital products & templates",type:"build",tags:["design","write","code","sales"],cap:100,minH:6,risk:2,first:45,ramp:4,low:60,high:2000,scale:true,
+     why:"Build once, sell forever — but only after you've felt a real problem repeatedly.",
+     first:"Write down 3 problems people already ask you for help with. Pick the most boring one.",
+     steps:["Find a problem people already pay to solve; validate in a community.","Build the smallest useful version in a weekend.","Launch to 20 people manually; charge from day one.","Iterate on feedback, then build one distribution channel that repeats."]},
+
+    {id:"content",name:"Niche content channel",type:"build",tags:["write","video","sales","teach"],cap:100,minH:8,risk:2,first:120,ramp:6,low:0,high:3000,scale:true,
+     why:"Slowest start, biggest long-term leverage. Expect months of near-zero — that's the price of the asset.",
+     first:"Publish one piece today, badly. Volume beats polish for the first 30 posts.",
+     steps:["Pick a narrow audience with money problems you can solve.","Publish 3x/week for 8 weeks; study which topics get traction.","Double down on the top 20%; add an email list from post one.","Monetise with a product or sponsors once you have 1,000 true fans."]},
+
+    {id:"saas",name:"Micro-SaaS / automation tool",type:"build",tags:["code","sales"],cap:200,minH:10,risk:3,first:90,ramp:6,low:0,high:4500,scale:true,
+     why:"Highest ceiling here, highest failure rate. Only viable if you can reach buyers, not just build.",
+     first:"Find 5 people with the same painful manual workflow and ask what they'd pay to kill it.",
+     steps:["Interview 10 people in one niche; find a repeated expensive annoyance.","Pre-sell to 3 before writing code. No pre-sales = wrong problem.","Ship an ugly-but-working v1 in 4 weeks; charge monthly.","Reduce churn, then add one acquisition channel at a time."]},
+
+    {id:"coach",name:"Coaching / cohort course",type:"build",tags:["teach","sales","write"],cap:150,minH:8,risk:2,first:60,ramp:4,low:150,high:3500,scale:true,
+     why:"Scales your existing expertise. Requires proof you've done the thing — not just read about it.",
+     first:"Message 5 people who have the problem you solved and ask what they've tried.",
+     steps:["Document a result you personally achieved and can repeat.","Coach 3 people 1-on-1 cheaply to learn the real objections.","Turn the repeated path into a 4-week group cohort.","Run it twice, collect outcomes, then raise price and automate delivery."]}
+  ];
+
+  const PHASES = ["Days 1–3","Week 1","Weeks 2–4","Months 2–3"];
+  const COLORS = ["#3ddc97","#7c5cff","#ffb454","#4ea8ff","#ff6b9d"];
+  const VALID_SKILLS = SKILLS.map(s=>s[0]);
+  const VALID_IDS = PATHS.map(p=>p.id);
+
+  /* ---------------- STATE ---------------- */
+  const S = {hours:10,capital:0,goal:1000,skills:new Set(["none"]),timeline:30,risk:2,
+             picked:[],done:new Set(),showAll:false,ranked:[]};
+
+  const $ = id => document.getElementById(id);
+  const money = n => "$" + Math.round(n).toLocaleString();
+  const esc = s => String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+  const clamp = (n,a,b) => Math.min(b,Math.max(a,n));
+
+  function toast(msg){
+    const t=$("toast"); t.textContent=msg; t.classList.add("show");
+    clearTimeout(t._t); t._t=setTimeout(()=>t.classList.remove("show"),2400);
+  }
+
+  /* ---------------- SHARE LINK (URL hash, no storage) ---------------- */
+  function buildHash(){
+    const p=new URLSearchParams();
+    p.set("h",S.hours); p.set("c",S.capital); p.set("g",S.goal);
+    p.set("t",S.timeline); p.set("r",S.risk);
+    p.set("s",[...S.skills].join("."));
+    if(S.picked.length) p.set("p",S.picked.join("."));
+    if(S.done.size) p.set("d",[...S.done].join("."));
+    return p.toString();
+  }
+  function readHash(){
+    if(!location.hash || location.hash.length<2) return false;
+    try{
+      const p=new URLSearchParams(location.hash.slice(1));
+      if(!p.has("h")) return false;
+      S.hours=clamp(parseInt(p.get("h"),10)||10,2,45);
+      S.capital=clamp(parseInt(p.get("c"),10)||0,0,2000);
+      S.goal=clamp(parseInt(p.get("g"),10)||1000,100,10000);
+      S.timeline=[7,30,90,999].includes(+p.get("t"))?+p.get("t"):30;
+      S.risk=clamp(parseInt(p.get("r"),10)||2,1,3);
+      const sk=(p.get("s")||"none").split(".").filter(x=>VALID_SKILLS.includes(x));
+      S.skills=new Set(sk.length?sk:["none"]);
+      S.picked=(p.get("p")||"").split(".").filter(x=>VALID_IDS.includes(x)).slice(0,3);
+      S.done=new Set((p.get("d")||"").split(".").filter(Boolean));
+      return true;
+    }catch(e){ return false; }
+  }
+  function syncInputs(){
+    $("hours").value=S.hours; $("hOut").textContent=S.hours+" h";
+    $("capital").value=S.capital; $("cOut").textContent=money(S.capital);
+    $("goal").value=S.goal; $("gOut").textContent=money(S.goal);
+    $("timeline").value=String(S.timeline); $("risk").value=String(S.risk);
+  }
+  function copyText(txt,okMsg){
+    const ta=document.createElement("textarea");
+    ta.value=txt; ta.setAttribute("readonly","");
+    ta.style.position="fixed"; ta.style.top="-1000px"; ta.style.opacity="0";
+    document.body.appendChild(ta); ta.select();
+    let ok=false;
+    try{ ok=document.execCommand("copy"); }catch(e){ ok=false; }
+    document.body.removeChild(ta);
+    if(ok){ toast(okMsg); return; }
+    if(navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(txt).then(()=>toast(okMsg)).catch(()=>fallbackPrompt(txt));
+    } else fallbackPrompt(txt);
+  }
+  function fallbackPrompt(txt){
+    const box=document.createElement("div");
+    box.style.cssText="position:fixed;inset:0;background:rgba(4,8,18,.9);z-index:200;display:flex;align-items:center;justify-content:center;padding:20px";
+    box.innerHTML='<div style="background:#101a2e;border:1px solid #3ddc97;border-radius:16px;padding:18px;max-width:620px;width:100%">'
+      +'<p style="font-size:13px;color:#93a0bd;margin-bottom:10px">Copy manually (Ctrl/Cmd+C), then close.</p>'
+      +'<textarea style="width:100%;height:190px;background:#080c18;color:#e8ecf6;border:1px solid rgba(255,255,255,.15);border-radius:10px;padding:10px;font-family:monospace;font-size:12px"></textarea>'
+      +'<button class="btn ghost" style="margin-top:12px">Close</button></div>';
+    document.body.appendChild(box);
+    const ta=box.querySelector("textarea"); ta.value=txt; ta.focus(); ta.select();
+    const close=()=>document.body.removeChild(box);
+    box.querySelector("button").addEventListener("click",close);
+    box.addEventListener("click",e=>{ if(e.target===box) close(); });
+  }
+
+  /* ---------------- SCORING ---------------- */
+  function score(p){
+    if(p.cap > S.capital) return null;
+    if(p.minH > S.hours) return null;
+    if(p.risk > S.risk) return null;
+    if(p.first > S.timeline) return null;
+
+    let sc = 45;
+    const hits = p.tags.filter(t=>S.skills.has(t));
+    if(S.skills.has("none")){
+      sc += p.tags.includes("none") ? 26 : (p.risk===1 && p.cap===0 ? 10 : -8);
+    } else {
+      sc += Math.min(hits.length,3)*13;
+      if(hits.length===0) sc -= 22;
+    }
+    if(p.first <= 7) sc += S.timeline<=7 ? 22 : 6;
+    if(p.first <= 30 && S.timeline<=30) sc += 10;
+    if(S.timeline>=90 && p.scale) sc += 14;
+    if(S.risk===1 && p.risk===1) sc += 10;
+    if(S.risk===3 && p.scale) sc += 12;
+    if(S.hours>=15 && p.scale) sc += 6;
+    if(S.hours<=6 && p.minH>=8) sc -= 12;
+    const mid=(p.low+p.high)/2;
+    if(mid*Math.min(S.hours/10,2.2) >= S.goal) sc += 12;
+    if(p.high < S.goal*0.35) sc -= 14;
+    return clamp(Math.round(sc),5,99);
+  }
+  function estimate(p,h){
+    const f = p.scale ? Math.min(h/10,3) : Math.min(h/10,2.2);
+    return {low:p.low*f, mid:(p.low+p.high)/2*f, high:p.high*f};
+  }
+  function ramp(p,m){ return Math.min(1, Math.pow(m/p.ramp,0.85)); }
+  function pickedPaths(){ return S.picked.map(id=>PATHS.find(p=>p.id===id)).filter(Boolean); }
+
+  /* ---------------- RENDER: SKILLS ---------------- */
+  function renderSkills(){
+    const box=$("skills"); box.innerHTML="";
+    SKILLS.forEach(([k,label])=>{
+      const c=document.createElement("div");
+      c.className="chip"+(S.skills.has(k)?" on":"");
+      c.textContent=label; c.dataset.k=k;
+      c.setAttribute("role","button"); c.tabIndex=0;
+      c.setAttribute("aria-pressed",S.skills.has(k)?"true":"false");
+      const toggle=()=>{
+        if(k==="none"){ S.skills.clear(); S.skills.add("none"); }
+        else{
+          S.skills.delete("none");
+          S.skills.has(k)?S.skills.delete(k):S.skills.add(k);
+          if(S.skills.size===0) S.skills.add("none");
+        }
+        renderSkills(); run();
+      };
+      c.addEventListener("click",toggle);
+      c.addEventListener("keydown",e=>{ if(e.key==="Enter"||e.key===" "){ e.preventDefault(); toggle(); }});
+      box.appendChild(c);
+    });
+  }
+
+  /* ---------------- RENDER: PATHS ---------------- */
+  function renderPaths(){
+    S.ranked = PATHS.map(p=>({p,s:score(p)})).filter(x=>x.s!==null).sort((a,b)=>b.s-a.s);
+    const list = S.showAll ? S.ranked : S.ranked.slice(0,6);
+    const box=$("paths"); box.innerHTML="";
+    $("matchCount").textContent = S.ranked.length
+      ? `${S.ranked.length} paths fit your constraints · showing ${list.length}`
+      : "No paths match — loosen a constraint (more hours, more risk, or longer timeline).";
+    $("toggleAll").textContent = S.showAll ? "Show top 6 only" : `Show all ${S.ranked.length} paths`;
+
+    if(!list.length){
+      box.innerHTML='<div class="empty">Nothing fits. If you need money this week with $0 and 2 hours, start with <b>micro-tasks</b> or <b>local services</b> — raise your hours or timeline slider.</div>';
+      return;
+    }
+
+    list.forEach(({p,s})=>{
+      const picked=S.picked.includes(p.id);
+      const est=estimate(p, S.hours/Math.max(1,S.picked.length||1));
+      const el=document.createElement("div");
+      el.className="path"+(picked?" picked":"");
+      const tl = p.type==="cash"?"Cash now":p.type==="build"?"Compounds":"Hybrid";
+      el.innerHTML=`
+        <div class="prow">
+          <div style="flex:1;min-width:200px">
+            <div class="pname">${esc(p.name)} <span class="tag ${p.type}">${tl}</span></div>
+          </div>
+          <div class="fit"><b>${s}</b><small>fit score</small></div>
+        </div>
+        <div class="metrics">
+          <div class="m"><span>Monthly range</span><b>${money(est.low)}–${money(est.high)}</b></div>
+          <div class="m"><span>First dollar</span><b>~${p.first} days</b></div>
+          <div class="m"><span>Startup cost</span><b>${p.cap?"$"+p.cap:"$0"}</b></div>
+          <div class="m"><span>Min hours/wk</span><b>${p.minH} h</b></div>
+        </div>
+        <div class="why">${esc(p.why)}</div>
+        <div class="acts">
+          <button class="btn ${picked?"ghost":"primary"}" data-act="pick" style="width:auto;margin:0">${picked?"✓ In plan — remove":"+ Add to plan"}</button>
+          <button class="btn ghost" data-act="more" aria-expanded="false">How to start ▾</button>
+        </div>
+        <div class="detail">
+          ${p.steps.map((t,i)=>`<div class="step"><i>${PHASES[i]}</i><span>${esc(t)}</span></div>`).join("")}
+          <div class="first"><b>Do this in the next 60 minutes:</b> ${esc(p.first)}</div>
+        </div>`;
+
+      const moreBtn=el.querySelector('[data-act="more"]');
+      moreBtn.addEventListener("click",()=>{
+        const d=el.querySelector(".detail"); d.classList.toggle("open");
+        const open=d.classList.contains("open");
+        moreBtn.textContent = open ? "Hide steps ▴" : "How to start ▾";
+        moreBtn.setAttribute("aria-expanded",open?"true":"false");
+      });
+      el.querySelector('[data-act="pick"]').addEventListener("click",()=>{
+        if(picked){ S.picked=S.picked.filter(x=>x!==p.id); }
+        else{
+          if(S.picked.length>=3){ toast("Max 3 paths — focus beats variety."); return; }
+          S.picked.push(p.id); toast(p.name+" added to your plan");
+        }
+        run();
+      });
+      box.appendChild(el);
+    });
+  }
+
+  /* ---------------- RENDER: SUMMARY ---------------- */
+  function renderSummary(){
+    const ps=pickedPaths(), share=S.hours/Math.max(1,ps.length);
+    let m3=0;
+    ps.forEach(p=>{ m3 += estimate(p,share).mid * ramp(p,3); });
+    const gap=Math.max(0,S.goal-m3), pct=Math.min(100,(m3/S.goal)*100);
+    $("sCount").textContent=ps.length;
+    $("sIncome").textContent=money(m3);
+    $("sGoal").textContent=money(S.goal);
+    $("sGap").textContent=gap>0?money(gap):"Met ✓";
+    $("sGap").style.color=gap>0?"var(--warn)":"var(--acc)";
+    $("goalBar").style.width=pct+"%";
+    $("goalMsg").textContent = !ps.length ? "Pick paths below to build your projection."
+      : gap>0 ? `At ${S.hours} h/week you're ${money(gap)} short by month 3. Add hours, add a path, or accept a slower ramp — don't fake the number.`
+      : `Projected to clear your ${money(S.goal)} goal by month 3. Now the only variable is whether you actually do the tasks.`;
+  }
+
+  /* ---------------- RENDER: CHART ---------------- */
+  function renderChart(){
+    const cv=$("chart"), ctx=cv.getContext("2d");
+    if(!ctx) return;
+    const dpr=window.devicePixelRatio||1, w=cv.clientWidth||600, h=230;
+    cv.width=w*dpr; cv.height=h*dpr; ctx.setTransform(dpr,0,0,dpr,0,0);
+    ctx.clearRect(0,0,w,h);
+    const ps=pickedPaths(), share=S.hours/Math.max(1,ps.length);
+    const pad={l:52,r:14,t:16,b:28}, cw=w-pad.l-pad.r, ch=h-pad.t-pad.b;
+
+    const totals=[],stacks=[];
+    for(let m=1;m<=6;m++){
+      const seg=ps.map(p=>estimate(p,share).mid*ramp(p,m));
+      stacks.push(seg); totals.push(seg.reduce((a,b)=>a+b,0));
+    }
+    const max=Math.max(S.goal*1.15, ...totals, 100);
+    const y=v=>pad.t+ch-(v/max)*ch;
+
+    ctx.strokeStyle="rgba(255,255,255,.07)"; ctx.fillStyle="#93a0bd"; ctx.font="11px system-ui";
+    for(let i=0;i<=4;i++){
+      const v=max*i/4, yy=y(v);
+      ctx.beginPath(); ctx.moveTo(pad.l,yy); ctx.lineTo(w-pad.r,yy); ctx.stroke();
+      ctx.textAlign="right"; ctx.fillText("$"+Math.round(v).toLocaleString(),pad.l-8,yy+4);
+    }
+    const bw=cw/6*0.52;
+    for(let m=0;m<6;m++){
+      const cx=pad.l+cw*(m+0.5)/6; let acc=0;
+      stacks[m].forEach((v,i)=>{
+        const bh=(v/max)*ch;
+        ctx.fillStyle=COLORS[i%COLORS.length]; ctx.globalAlpha=.9;
+        ctx.fillRect(cx-bw/2, y(acc+v), bw, Math.max(0,bh));
+        acc+=v;
+      });
+      ctx.globalAlpha=1; ctx.fillStyle="#93a0bd"; ctx.textAlign="center"; ctx.font="11px system-ui";
+      ctx.fillText("M"+(m+1),cx,h-9);
+      if(totals[m]>0){ ctx.fillStyle="#e8ecf6"; ctx.font="bold 11px system-ui";
+        ctx.fillText(money(totals[m]),cx,y(totals[m])-6); }
+    }
+    ctx.strokeStyle="#ffb454"; ctx.setLineDash([5,4]); ctx.beginPath();
+    ctx.moveTo(pad.l,y(S.goal)); ctx.lineTo(w-pad.r,y(S.goal)); ctx.stroke(); ctx.setLineDash([]);
+    ctx.fillStyle="#ffb454"; ctx.textAlign="left"; ctx.font="11px system-ui";
+    ctx.fillText("goal",pad.l+4,y(S.goal)-5);
+
+    if(!ps.length){
+      ctx.fillStyle="#93a0bd"; ctx.textAlign="center"; ctx.font="13px system-ui";
+      ctx.fillText("Select a path to see your ramp",w/2,h/2);
+    }
+    $("legend").innerHTML = ps.map((p,i)=>`<span><i style="background:${COLORS[i%COLORS.length]}"></i>${esc(p.name)}</span>`).join("")
+      + `<span><i style="background:#ffb454"></i>Monthly goal</span>`;
+  }
+
+  /* ---------------- RENDER: PLAN ---------------- */
+  function renderPlan(){
+    const ps=pickedPaths(), box=$("plan");
+    if(!ps.length){
+      box.innerHTML='<div class="empty">No paths selected yet. Hit <b>+ Add to plan</b> on 1–3 options above.<br>Three is the maximum a human can actually execute.</div>';
+      setRing(0,0,0); return;
+    }
+    let html="", total=0, done=0;
+    PHASES.forEach((ph,i)=>{
+      html+=`<div class="phase">${ph}</div>`;
+      ps.forEach(p=>{
+        const key=p.id+"-"+i; total++;
+        const isDone=S.done.has(key); if(isDone) done++;
+        html+=`<div class="task${isDone?" done":""}" data-key="${esc(key)}" role="checkbox" tabindex="0" aria-checked="${isDone}">
+          <div class="box">${isDone?"✓":""}</div>
+          <div><div class="tx">${esc(p.steps[i])}</div>
+          <div style="font-size:11.5px;color:var(--dim);margin-top:2px">${esc(p.name)}</div></div></div>`;
+      });
+    });
+    const hDone=S.done.has("habit");
+    html+=`<div class="phase">Non-negotiable weekly habit</div>
+      <div class="task${hDone?" done":""}" data-key="habit" role="checkbox" tabindex="0" aria-checked="${hDone}">
+      <div class="box">${hDone?"✓":""}</div>
+      <div><div class="tx">Every Sunday: review earnings, hours, and next week's 3 actions.</div>
+      <div style="font-size:11.5px;color:var(--dim)">The compounding habit</div></div></div>`;
+    total++; if(hDone) done++;
+    box.innerHTML=html;
+    box.querySelectorAll(".task").forEach(t=>{
+      const flip=()=>{
+        const k=t.dataset.key;
+        S.done.has(k)?S.done.delete(k):S.done.add(k);
+        renderPlan();
+      };
+      t.addEventListener("click",flip);
+      t.addEventListener("keydown",e=>{ if(e.key==="Enter"||e.key===" "){ e.preventDefault(); flip(); }});
+    });
+    setRing(done,total,Math.round(done/total*100));
+  }
+  function setRing(done,total,pct){
+    const C=150.8;
+    $("ringArc").setAttribute("stroke-dashoffset", C-(C*pct/100));
+    $("ringPct").textContent=pct+"%";
+    $("ringTxt").textContent = total? `${done} of ${total} actions complete` : "Add a path to generate tasks.";
+  }
+
+  /* ---------------- RUN ---------------- */
+  function run(){ renderPaths(); renderSummary(); renderChart(); renderPlan(); }
+
+  /* ---------------- EVENTS ---------------- */
+  $("hours").addEventListener("input",e=>{S.hours=+e.target.value;$("hOut").textContent=S.hours+" h";run();});
+  $("capital").addEventListener("input",e=>{S.capital=+e.target.value;$("cOut").textContent=money(S.capital);run();});
+  $("goal").addEventListener("input",e=>{S.goal=+e.target.value;$("gOut").textContent=money(S.goal);run();});
+  $("timeline").addEventListener("change",e=>{S.timeline=+e.target.value;run();});
+  $("risk").addEventListener("change",e=>{S.risk=+e.target.value;run();});
+  $("recalc").addEventListener("click",()=>{
+    run(); toast("Ranked "+S.ranked.length+" paths for your situation");
+    $("paths").scrollIntoView({behavior:"smooth",block:"start"});
+  });
+  $("toggleAll").addEventListener("click",()=>{S.showAll=!S.showAll;renderPaths();});
+  $("clearDone").addEventListener("click",()=>{S.done.clear();renderPlan();toast("Progress cleared");});
+  $("printPlan").addEventListener("click",()=>window.print());
+  $("reset").addEventListener("click",()=>{
+    S.hours=10;S.capital=0;S.goal=1000;S.skills=new Set(["none"]);S.timeline=30;S.risk=2;
+    S.picked=[];S.done.clear();S.showAll=false;
+    syncInputs(); renderSkills(); run();
+    if(location.hash) history.replaceState(null,"",location.pathname+location.search);
+    toast("Reset");
+  });
+  $("sharePlan").addEventListener("click",()=>{
+    if(!S.picked.length){ toast("Add at least one path first"); return; }
+    const url=location.origin+location.pathname+location.search+"#"+buildHash();
+    history.replaceState(null,"","#"+buildHash());
+    copyText(url,"Share link copied — selections included");
+  });
+  $("copyPlan").addEventListener("click",()=>{
+    const ps=pickedPaths();
+    if(!ps.length){toast("Add a path first");return;}
+    let txt=`90-DAY INCOME PLAN\nGoal: ${money(S.goal)}/month · ${S.hours} h/week · ${money(S.capital)} budget\n\n`;
+    ps.forEach(p=>{
+      txt+=`## ${p.name}\nStart now: ${p.first}\n`;
+      p.steps.forEach((s,i)=>{ txt+=`  [${S.done.has(p.id+"-"+i)?"x":" "}] ${PHASES[i]}: ${s}\n`; });
+      txt+="\n";
+    });
+    txt+="Weekly: review earnings, hours, next 3 actions.\n\nEstimates are illustrative ranges, not guarantees.\n";
+    copyText(txt,"Plan copied to clipboard");
+  });
+  window.addEventListener("resize",renderChart);
+  window.addEventListener("hashchange",()=>{ if(readHash()){ syncInputs(); renderSkills(); run(); }});
+
+  /* ---------------- INIT ---------------- */
+  const loaded=readHash();
+  syncInputs(); renderSkills(); run();
+  if(loaded && S.picked.length) setTimeout(()=>toast("Loaded a shared plan"),500);
+})();
+</script>
+</body>
+</html>
